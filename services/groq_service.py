@@ -1,12 +1,12 @@
 """Groq-backed resume analysis, interview chat, and evaluation."""
 
 import json
-import os
 from typing import Any
 
 from groq import Groq
 from pydantic import BaseModel, Field, ValidationError
 
+from utils.config import get_setting
 from utils.prompts import (
     evaluation_prompt,
     resume_analysis_prompt,
@@ -37,10 +37,11 @@ class GroqServiceError(RuntimeError):
 
 class GroqService:
     def __init__(self, model: str = "openai/gpt-oss-120b") -> None:
-        api_key = os.getenv("GROQ_API_KEY")
+        api_key = get_setting("GROQ_API_KEY")
         if not api_key:
             raise GroqServiceError(
-                "GROQ_API_KEY is missing. Add it to a local .env file."
+                "GROQ_API_KEY is missing. Add it to your local .env file or "
+                "Streamlit Cloud secrets."
             )
         self.client = Groq(api_key=api_key)
         self.model = model

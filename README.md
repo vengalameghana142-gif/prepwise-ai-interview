@@ -38,4 +38,11 @@ To publish a shareable URL with Streamlit Community Cloud:
 2. In Streamlit Community Cloud, create an app from that repository and set the main file to `app.py`.
 3. Keep the deployment public if recruiters should be able to open it without signing in.
 4. For a demo-only deployment, do not add provider secrets; the recruiter demo works without them.
-5. If you also enable resume analysis or video mode, add only the required keys under the app's Streamlit **Secrets** settings. Public users may trigger API usage, so review provider quotas and billing before exposing those features.
+5. To enable resume analysis or avatar mode, add the required values under the app's Streamlit **Secrets** settings in TOML format:
+   ```toml
+   GROQ_API_KEY = "your-groq-api-key"
+   BEYOND_PRESENCE_API_KEY = "your-beyond-presence-api-key"
+   BEYOND_PRESENCE_API_URL = "https://api.bey.dev"
+   BEYOND_PRESENCE_AVATAR_ID = ""
+   ```
+   `BEYOND_PRESENCE_API_KEY` and `BEYOND_PRESENCE_AVATAR_ID` are only needed for avatar mode. Public users may trigger API usage, so review provider quotas and billing before exposing those features.

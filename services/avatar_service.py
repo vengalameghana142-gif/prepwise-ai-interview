@@ -1,9 +1,10 @@
 """Beyond Presence avatar session integration."""
 
-import os
 from typing import Any
 
 import requests
+
+from utils.config import get_setting
 
 
 class AvatarServiceError(RuntimeError):
@@ -12,13 +13,13 @@ class AvatarServiceError(RuntimeError):
 
 class AvatarService:
     def __init__(self) -> None:
-        self.api_key = os.getenv("BEYOND_PRESENCE_API_KEY", "").strip()
-        self.api_url = os.getenv(
+        self.api_key = get_setting("BEYOND_PRESENCE_API_KEY")
+        self.api_url = get_setting(
             "BEYOND_PRESENCE_API_URL", "https://api.bey.dev"
         ).rstrip("/")
         if self.api_url.endswith("/v1"):
             self.api_url = self.api_url[:-3]
-        self.avatar_id = os.getenv("BEYOND_PRESENCE_AVATAR_ID", "").strip()
+        self.avatar_id = get_setting("BEYOND_PRESENCE_AVATAR_ID")
 
     @property
     def api_v1_url(self) -> str:
@@ -97,7 +98,8 @@ class AvatarService:
     ) -> dict[str, Any]:
         if not self.api_key:
             raise AvatarServiceError(
-                "BEYOND_PRESENCE_API_KEY is missing. Add it to a local .env file."
+                "BEYOND_PRESENCE_API_KEY is missing. Add it to your local .env "
+                "file or Streamlit Cloud secrets."
             )
 
         avatar_id = self.avatar_id or self._available_avatar_id()
