@@ -1,6 +1,8 @@
-# AI Interviewer
+# Prepwise AI Interview
 
-An AI-powered interview practice application built with Streamlit, Groq, pypdf, Pydantic, and Beyond Presence.
+AI-powered interview preparation app with resume analysis, role-specific questions, text and avatar practice interviews, and personalized scorecards—plus a recruiter demo.
+
+Built with Streamlit, Groq, pypdf, Pydantic, and Beyond Presence.
 
 ## Setup
 
