@@ -55,10 +55,25 @@ class GroqService:
                 response_format={"type": "json_object"},
             )
             content = response.choices[0].message.content or ""
-            return json.loads(content)
+            content = content.strip()
+            if content.startswith("```"):
+                lines = content.splitlines()
+                if lines and lines[0].startswith("```"):
+                    lines = lines[1:]
+                if lines and lines[-1].strip() == "```":
+                    lines = lines[:-1]
+                content = "\n".join(lines).strip()
+            data = json.loads(content)
+            if not isinstance(data, dict):
+                raise GroqServiceError(
+                    "The AI returned an unexpected response. Please try again."
+                )
+            return data
         except json.JSONDecodeError as exc:
             raise GroqServiceError("The AI returned invalid JSON. Please try again.") from exc
         except Exception as exc:
+            if isinstance(exc, GroqServiceError):
+                raise
             message = str(exc)
             if "429" in message or "rate" in message.lower():
                 raise GroqServiceError(
@@ -67,6 +82,16 @@ class GroqService:
             if "timeout" in message.lower():
                 raise GroqServiceError(
                     "Groq timed out. Please check your connection and retry."
+                ) from exc
+            if "401" in message or "invalid_api_key" in message.lower():
+                raise GroqServiceError(
+                    "GROQ_API_KEY is invalid. Add a valid key to your local .env "
+                    "file or Streamlit secrets."
+                ) from exc
+            if "404" in message or "model" in message.lower():
+                raise GroqServiceError(
+                    "The configured Groq model is unavailable. Check the model name "
+                    "or try the app again later."
                 ) from exc
             raise GroqServiceError(f"Groq request failed: {message}") from exc
 

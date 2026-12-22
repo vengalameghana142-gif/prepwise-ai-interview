@@ -547,6 +547,8 @@ elif st.session_state.stage == "onboarding":
                 st.error("Please upload a PDF resume.")
             elif uploaded.size > 6 * 1024 * 1024:
                 st.error("The resume exceeds the 6 MB size limit.")
+            elif not uploaded.name.lower().endswith(".pdf"):
+                st.error("Please upload a PDF resume.")
             else:
                 try:
                     with st.spinner("Reading and analyzing your resume..."):
